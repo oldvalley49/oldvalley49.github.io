@@ -561,5 +561,3 @@ It’s worth noting that several studies have found that scRNA-seq imputation of
 ).
 
 On top of that, the current GSP algorithm we applied to spatial data uses some extra tricks—like edge weighting and self-tuning spectral clustering—to boost performance. In theory, those additions should help the model capture the data structure better. But to be sure, it’d be really useful to run an ablation study to test whether those components actually make a difference.
-
-Feel free to reach out if you have any questions or ideas—I’d love to hear your thoughts!
