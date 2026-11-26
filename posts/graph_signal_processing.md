@@ -6,16 +6,8 @@ hide: true
 ---
 
 ## Overview
-
-Graphs provide a powerful and intuitive framework for representing relationships in data. Traditionally, signal processing methods 
-such as Fourier transform have been used for time series data. But noisy signals are not limited to time series data. 
-In this post, I will introduce signal processing on graphs, which extends classical signal processing to data defined on graphs.
-
-* I will first define the Laplacian on graphs. Graph Laplacian is often introduced in a very unintuitive manner via
-formulas. But by first constructing graph analogues of gradient and divergence, there's actually a very intuitive derivation. 
-* I will then briefly introduce the classical Fourier transform and show how the graph Laplacian provides a similar
-framework for signal processing on data defined on graphs. 
-* Finally, I will present two potential applications: **images** and **spatial transcriptomics**. 
+Traditionally, signal processing methods such as Fourier transform have been used for time series data. 
+This notebook discusses signal processing on graphs, which extends classical signal processing to data defined on graphs.
 
 ## Calculus on Graphs
 
@@ -179,8 +171,6 @@ This theorem, together with the notion that $f^TLf$ represents overall smoothnes
 
 ### Signal Processing via Fourier Transform. 
 
-Before we dive into signal processing on graphs, I want to first do a quick overview on "classical" signal processing via Fourier transform. 
-
 In classical signal processing, a signal is decomposed into frequencies using the Fourier transform. The basis functions, which represent different frequencies, are complex exponentials:
 
 $$
@@ -215,8 +205,6 @@ f(t) &= \int_{\mathbb{R}}\langle f, e^{2\pi i \xi t}\rangle e^{2\pi i \xi t}d\xi
 &= \int_{\mathbb{R}} \hat{f}(\xi) e^{2\pi i \xi t} d\xi
 \end{align*}
 $$
-
-Most "real" signals such as speech, music, and images, change **gradually** over time or space. This smoothness means their Fourier transform is concentrated at low frequencies. However, signals originating from noise occur irrespective of the underlying "true" signal, and therefore tend to exhibit high frequency. Thus, for the purpose of filtering signals, suppressing signals which exhibit high frequency is of interest. 
 
 In classical filtering, we multiply the signal in the frequency domain by a transfer function:
 
@@ -289,8 +277,6 @@ where $ \tau > 0 $ is a tunable parameter that controls the degree of smoothing.
 This framework allows us to process signals on arbitrary graph domains in a way that parallels classical Fourier analysis. 
 
 ### Application to Image Denoising
-
-Graphs provide a natural framework for representing many types of datasets, and have been widely used in particular for images. In this work, I apply techniques from graph signal processing to denoise images by leveraging information from neighboring pixels.
 
 As a proof of concept, I use the classic “Barbara” image.
 
@@ -382,23 +368,15 @@ plt.imshow(hoge,cmap='gray')
 ```
 ![Barabara Tikhonov Default](/public/images/gsp/barabara_tikhonov_default.png)
 
-Indeed, the image appears smoother after denoising. However, it is clear that we have **over-denoised**—the result looks overly blurred and out of focus. This blurring is a common obstacle when working on signal imputation. Most imputation methods rely on "borrowing" information from neighboring elements, typically through some form of weighted averaging. While this reduces noise, it also inevitably smooths out fine details, leading to a loss of granularity and, consequently, important information. 
+Indeed, the image appears smoother after denoising. However, it is clear that we have **over-denoised**.
 
-So how do we work around this?
+Most imputation methods rely on "borrowing" information from neighboring elements, typically through some form of weighted averaging. While this reduces noise, it also inevitably smooths out fine details, leading to a loss of granularity and, consequently, important information. 
 
-One solution I found to be particularly interesting was to **rely only on neighboring signals that are similar in value to the original signal, rather than averaging across all nearby elements.**
+One could also **rely only on neighboring signals that are similar in value to the original signal, rather than averaging across all nearby elements.**
 
-Consider image denoising: the main reason images become blurry is the loss of edge features, which are sudden changes in pixel values between neighbors. This makes sense—our graph signal processing formulation penalizes sharp changes between neighboring pixels, so traditional algorithms tend to smooth edges away.
-
-But if we assume that noise is roughly Gaussian, then large jumps between pixel values are unlikely to come from noise. Instead, noise usually appears as smaller, moderate fluctuations. That means that large fluctuations in signal are often real signal, not artifacts.
+If we assume that noise is roughly Gaussian, then large jumps between pixel values are unlikely to come from noise. Instead, noise usually appears as smaller, moderate fluctuations. That means that large fluctuations in signal are often real signal, not artifacts.
 
 So instead of averaging across all nearby pixels, we should average only among pixels that are similar in value. This way, noise is reduced while edges are preserved.
-
-<img src="/public/images/gsp/gsp-anchor.jpeg" alt="GSP Anchor" width="300"/>
-
-In the figure above, suppose we want to impute the value of the center pixel. If we average the three pixels on the right, the edge gets blurred. But if we average the remaining neighbors—whose values are closer to the center pixel—we preserve the edge while still reducing variance via weighted averaging of data points.
-
-We can implement this solution as follows, where we weigh each edge by the pixel similarity:
 
 ```python
 
@@ -455,13 +433,8 @@ plt.imshow(hoge,cmap='gray')
 ```
 ![barbara tikhonov](/public/images/gsp/barbara_tikhonov_alt.png)
 
-Now we see that the image is significantly smoother, yet it still preserves important features. For example, the stripes in the tablecloth, scarf, and pants remain clearly visible.
 
 ### Application to Spatial Transcriptomics
-
-Another area in which there have been extensive work on signal imputation is single-cell and spatial omics data (e.g. [MAGIC](https://www.cell.com/cell/fulltext/S0092-8674(18)30724-4), [scImpute](https://www.nature.com/articles/s41467-018-03405-7)). Biological data are often noisy. In particular,
-single-cell and spatial transcriptomics data are notorious for their noise, most notably from dropout. I've worked extensively with these datasets, so I was curious to see if the graph signal processing approach
-could be effective. 
 
 Here, we use the pre-processed 10x Genomics Visium H&E dataset of adult mouse brain. The raw data can be downloaded [here](https://support.10xgenomics.com/spatial-gene-expression/datasets/1.1.0/V1_Adult_Mouse_Brain?)
 
@@ -488,9 +461,6 @@ sq.pl.spatial_scatter(adata, color=["Reln", "Cux1", "Necab1", "Foxp2"])
 ```
 <img src="/public/images/gsp/ST_raw.png" alt="ST Raw" width="1500"/>
 
-While we do observe certain spatial expression patterns, the signals are very noisy. This is because spatial transcriptomics experiments are inherently sparse and noisy due to technical and biological factors: only a fraction of transcripts in each cell are captured, and sequencing depth is limited.
-
-To denoise this data, we could employ a similar strategy as we did with the Barbara image.
 First, obtain spatial coordinates of each data point, and look for **spatial neighbors** e.g. pixels that are close in terms of spatial location:
 
 ```python
@@ -550,14 +520,3 @@ We can now visualize the denoised expression results:
 sq.pl.spatial_scatter(adata, color=["Reln", "Cux1", "Necab1", "Foxp2"], ncols=2)
 ```
 <img src="/public/images/gsp/ST_denoised.png" alt="ST denoised" width="1500"/>
-
-### Discussion
-
-We see that our graph signal processing (GSP) algorithm does a nice job of denoising spatial transcriptomics data. The spatial expression patterns of each gene look much clearer and smoother now.
-
-I think this makes for an interesting proof-of-concept of how GSP could be applied in computational biology. That said, we’ll definitely need a stronger benchmark to really test whether this approach improves spatial transcriptomics analysis—and whether it does so meaningfully better than existing imputation methods.
-
-It’s worth noting that several studies have found that scRNA-seq imputation often doesn’t significantly improve downstream analysis and can even lose important biological signals (for example, this [one](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-020-02132-x)
-).
-
-On top of that, the current GSP algorithm we applied to spatial data uses some extra tricks—like edge weighting and self-tuning spectral clustering—to boost performance. In theory, those additions should help the model capture the data structure better. But to be sure, it’d be really useful to run an ablation study to test whether those components actually make a difference.

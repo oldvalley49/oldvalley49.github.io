@@ -3,7 +3,8 @@ layout: page
 title: Music
 ---
 
-I currently study with [Shirley Yoo](https://peabody.jhu.edu/faculty/shirley-yoo/) at the [Peabody Institute](https://peabody.jhu.edu/), while pursuing a minor in Music. My studies are supported by the Timothy G. Taylor Scholarship for the Arts.
+I currently study with [Shirley Yoo](https://peabody.jhu.edu/faculty/shirley-yoo/) at the [Peabody Institute](https://peabody.jhu.edu/).
+My musical studies are currently supported by the Timothy G. Taylor Scholarship for the Arts.
 
 Some of my recordings can be found below:
 ### Solo Works
